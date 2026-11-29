@@ -15,167 +15,163 @@
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f3f5;
-            color: #1c1c1c;
+            padding: 24px 16px;
+            background: #111;
+            color: #fff;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
         .container {
-            max-width: 480px;
+            max-width: 500px;
             margin: 0 auto;
-            padding: 24px 18px 40px;
-        }
-
-        .header {
-            background: #171717;
-            color: white;
-            border-radius: 22px;
-            padding: 28px 24px;
-            margin-bottom: 24px;
         }
 
         .logo {
-            font-size: 13px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
             letter-spacing: 3px;
-            color: #b6b6b6;
-            margin-bottom: 24px;
+            margin-bottom: 30px;
         }
 
-        .header h1 {
-            font-size: 28px;
-            margin: 0 0 12px;
+        .heading {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
         }
 
-        .header p {
-            color: #c5c5c5;
-            line-height: 1.5;
+        .description {
+            color: #aaa;
             font-size: 14px;
-        }
-
-        .form-card {
-            background: white;
-            padding: 24px;
-            border-radius: 22px;
+            line-height: 1.5;
+            margin-bottom: 25px;
         }
 
         .field {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         label {
             display: block;
             margin-bottom: 8px;
-            font-weight: 600;
             font-size: 14px;
+            font-weight: bold;
         }
 
-        input:not([type="checkbox"]):not([type="file"]) {
+        input,
+        select {
             width: 100%;
-            padding: 14px;
-            border: 1px solid #e1e1e1;
-            border-radius: 12px;
+            padding: 15px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
             font-size: 16px;
-            background: #fafafa;
             outline: none;
         }
 
-        input:focus {
-            border-color: #222;
-            background: white;
+        input:focus,
+        select:focus {
+            border-color: #fff;
         }
 
-        .hint {
-            font-size: 12px;
-            color: #888;
-            margin-top: 6px;
+        input::placeholder {
+            color: #777;
         }
 
-        .portfolio {
-            border: 1px dashed #c8c8c8;
-            border-radius: 14px;
-            padding: 20px;
-            text-align: center;
-            background: #fafafa;
+        .photo-box {
+            padding: 18px;
+            background: #222;
+            border: 1px dashed #555;
+            border-radius: 10px;
         }
 
-        .portfolio label {
-            cursor: pointer;
+        .photo-box input {
+            border: none;
+            background: transparent;
+            padding: 0;
         }
 
-        .portfolio input[type="file"] {
-            display: none;
-        }
-
-        .portfolio-title {
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .portfolio-description {
-            color: #888;
+        .photo-description {
+            color: #999;
             font-size: 13px;
+            margin-top: 10px;
+            line-height: 1.5;
         }
 
         #preview {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-top: 12px;
+            margin-top: 15px;
         }
 
         #preview img {
             width: 100%;
-            height: 110px;
+            height: 120px;
             object-fit: cover;
-            border-radius: 10px;
+            border-radius: 8px;
         }
 
-        .consent-block {
-            margin: 20px 0;
-        }
-
-        .consent-label {
+        .consent {
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            font-weight: normal;
-            line-height: 1.5;
+            margin-top: 22px;
+            margin-bottom: 25px;
         }
 
-        .consent-label input[type="checkbox"] {
-            margin-top: 3px;
+        .consent input {
+            width: 20px;
+            height: 20px;
             flex-shrink: 0;
-            width: 18px;
-            height: 18px;
+            margin-top: 2px;
+            accent-color: white;
+        }
+
+        .consent label {
+            font-size: 13px;
+            font-weight: normal;
+            color: #aaa;
+            line-height: 1.5;
+            margin: 0;
         }
 
         .submit-btn {
             width: 100%;
+            padding: 17px;
             border: none;
-            border-radius: 14px;
-            background: #171717;
-            color: white;
-            padding: 16px;
+            border-radius: 8px;
+            background: #fff;
+            color: #111;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: bold;
             cursor: pointer;
-            margin-top: 8px;
-        }
-
-        .submit-btn:hover {
-            background: #333;
+            transition: opacity 0.2s;
         }
 
         .submit-btn:disabled {
-            opacity: 0.6;
+            opacity: 0.5;
             cursor: wait;
         }
 
         .footer {
             text-align: center;
+            color: #666;
             font-size: 12px;
-            color: #888;
-            margin-top: 20px;
+            margin-top: 25px;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
@@ -184,166 +180,138 @@
 
 <div class="container">
 
-    <div class="header">
-        <div class="logo">OVERMODELS</div>
+    <div class="logo">OVERMODELS</div>
+    <div class="subtitle">CASTING APPLICATION</div>
 
-        <h1>Давай знакомиться!</h1>
+    <div class="heading">Заявка на кастинг</div>
 
-        <p>
-            Заполни анкету, чтобы мы могли рассмотреть
-            твою кандидатуру для рекламных проектов,
-            мероприятий и съёмок.
-        </p>
+    <div class="description">
+        Заполните анкету и прикрепите фотографии.
+        Мы рассмотрим вашу заявку и свяжемся с вами,
+        если ваша кандидатура заинтересует агентство.
     </div>
 
-    <div class="form-card">
+    <form id="castingForm">
 
-        <form id="castingForm">
+        <div class="field">
+            <label for="name">Имя и фамилия</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Введите имя и фамилию"
+                required
+            >
+        </div>
 
-            <div class="field">
-                <label for="name">Имя и фамилия</label>
+        <div class="field">
+            <label for="age">Возраст</label>
+            <input
+                type="number"
+                id="age"
+                name="age"
+                placeholder="Ваш возраст"
+                min="18"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="city">Город</label>
+            <input
+                type="text"
+                id="city"
+                name="city"
+                placeholder="Ваш город"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="citizenship">Гражданство</label>
+            <input
+                type="text"
+                id="citizenship"
+                name="citizenship"
+                placeholder="Ваше гражданство"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="phone">Телефон</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="+7 999 123-45-67"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="height">Рост (см)</label>
+            <input
+                type="number"
+                id="height"
+                name="height"
+                placeholder="Ваш рост"
+                min="100"
+                max="250"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="clothing">Размер одежды</label>
+            <input
+                type="text"
+                id="clothing"
+                name="clothing"
+                placeholder="Например, XS, S, M, L"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="photos">Фотографии</label>
+
+            <div class="photo-box">
                 <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Как тебя зовут?"
-                    required
+                    type="file"
+                    id="photos"
+                    name="photos"
+                    accept="image/*"
+                    multiple
                 >
-            </div>
 
-            <div class="field">
-                <label for="age">Возраст</label>
-                <input
-                    type="number"
-                    id="age"
-                    name="age"
-                    placeholder="Возраст"
-                    min="18"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="city">Город</label>
-                <input
-                    type="text"
-                    id="city"
-                    name="city"
-                    placeholder="Город проживания"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="citizenship">Гражданство</label>
-                <input
-                    type="text"
-                    id="citizenship"
-                    name="citizenship"
-                    placeholder="Гражданство"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="phone">Телефон</label>
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="+7 (___) ___-__-__"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="height">Рост (см)</label>
-                <input
-                    type="number"
-                    id="height"
-                    name="height"
-                    placeholder="Рост"
-                    min="100"
-                    max="250"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="clothing">Размер одежды</label>
-                <input
-                    type="text"
-                    id="clothing"
-                    name="clothing"
-                    placeholder="Например XS, S, M, L, XL..."
-                    required
-                >
-            </div>
-
-            <div class="field">
-
-                <label>Портфолио (при наличии)</label>
-
-                <div class="portfolio">
-
-                    <label for="photos">
-                        <div style="font-size: 28px;">＋</div>
-
-                        <div class="portfolio-title">
-                            Добавить фотографии
-                        </div>
-
-                        <div class="portfolio-description">
-                            Выбери фотографии из галереи
-                        </div>
-                    </label>
-
-                    <input
-                        type="file"
-                        id="photos"
-                        name="photos"
-                        accept="image/*"
-                        multiple
-                    >
-
-                    <div id="preview"></div>
-
+                <div class="photo-description">
+                    До 5 фотографий. Фотографии необязательны.
                 </div>
 
-                <div class="hint">
-                    Портфолио необязательно. Можно выбрать до 5 фотографий.
-                </div>
-
+                <div id="preview"></div>
             </div>
+        </div>
 
-            <div class="consent-block">
+        <div class="consent">
+            <input
+                type="checkbox"
+                id="consent"
+                name="personal_data_consent"
+                required
+            >
 
-                <label class="consent-label">
+            <label for="consent">
+                Я даю согласие на обработку персональных данных
+                для рассмотрения моей заявки на кастинг.
+            </label>
+        </div>
 
-                    <input
-                        type="checkbox"
-                        id="consent"
-                        name="personal_data_consent"
-                        required
-                    >
+        <button type="submit" class="submit-btn">
+            Отправить анкету
+        </button>
 
-                    <span>
-                        Я даю согласие на обработку персональных данных
-                        в соответствии с условиями согласия на обработку
-                        персональных данных.
-                    </span>
-
-                </label>
-
-            </div>
-
-            <button type="submit" class="submit-btn" id="submitBtn">
-                Отправить анкету
-            </button>
-
-        </form>
-
-    </div>
+    </form>
 
     <div class="footer">
         OVERMODELS
@@ -352,22 +320,24 @@
 </div>
 
 <script>
-    const tg = window.Telegram?.WebApp;
-
-    if (tg) {
-        tg.ready();
-        tg.expand();
-    }
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
 
     const photosInput = document.getElementById("photos");
     const preview = document.getElementById("preview");
     const form = document.getElementById("castingForm");
-    const submitBtn = document.getElementById("submitBtn");
 
     photosInput.addEventListener("change", function () {
         preview.innerHTML = "";
 
-        const files = Array.from(this.files).slice(0, 5);
+        const files = Array.from(this.files);
+
+        if (files.length > 5) {
+            alert("Можно прикрепить не более 5 фотографий.");
+            this.value = "";
+            return;
+        }
 
         files.forEach(file => {
             const img = document.createElement("img");
@@ -379,10 +349,15 @@
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        if (!tg) {
-            alert("Открой анкету через Telegram-бота.");
+        if (!form.checkValidity()) {
+            form.reportValidity();
             return;
         }
+
+        const button = form.querySelector(".submit-btn");
+
+        button.disabled = true;
+        button.textContent = "Отправка...";
 
         const data = {
             name: document.getElementById("name").value.trim(),
@@ -395,25 +370,24 @@
             consent: document.getElementById("consent").checked
         };
 
-        if (!data.consent) {
-            alert("Необходимо дать согласие на обработку персональных данных.");
-            return;
-        }
-
-        const photos = Array.from(photosInput.files).slice(0, 5);
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Отправляем...";
+        const files = Array.from(photosInput.files);
 
         try {
-            if (photos.length > 0) {
+            if (files.length > 0) {
+
+                if (!tg.initData) {
+                    throw new Error(
+                        "Не удалось получить данные Telegram. Откройте анкету через Telegram."
+                    );
+                }
+
                 const formData = new FormData();
 
                 formData.append("init_data", tg.initData);
                 formData.append("application", JSON.stringify(data));
 
-                photos.forEach(photo => {
-                    formData.append("photos", photo);
+                files.forEach(file => {
+                    formData.append("photos", file);
                 });
 
                 const response = await fetch(
@@ -424,25 +398,23 @@
                     }
                 );
 
+                const result = await response.json();
+
                 if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(errorText);
+                    throw new Error(JSON.stringify(result));
                 }
             }
 
             tg.sendData(JSON.stringify(data));
 
         } catch (error) {
-            console.error(error);
-
             alert(
-                "Не удалось отправить фотографии. " +
-                "Попробуй ещё раз. " +
-                "Ошибка: " + error.message
+                "Не удалось отправить фотографии. Попробуй ещё раз. Ошибка: "
+                + error.message
             );
 
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Отправить анкету";
+            button.disabled = false;
+            button.textContent = "Отправить анкету";
         }
     });
 </script>
