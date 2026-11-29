@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Анкета | Casting</title>
+    <title>OVERMODELS | Casting</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
         * {
@@ -66,7 +69,7 @@
             font-size: 14px;
         }
 
-        input {
+        input:not([type="checkbox"]):not([type="file"]) {
             width: 100%;
             padding: 14px;
             border: 1px solid #e1e1e1;
@@ -99,7 +102,7 @@
             cursor: pointer;
         }
 
-        .portfolio input {
+        .portfolio input[type="file"] {
             display: none;
         }
 
@@ -127,6 +130,25 @@
             border-radius: 10px;
         }
 
+        .consent-block {
+            margin: 20px 0;
+        }
+
+        .consent-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-weight: normal;
+            line-height: 1.5;
+        }
+
+        .consent-label input[type="checkbox"] {
+            margin-top: 3px;
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+        }
+
         .submit-btn {
             width: 100%;
             border: none;
@@ -144,14 +166,18 @@
             background: #333;
         }
 
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
         .footer {
             text-align: center;
             font-size: 12px;
             color: #888;
             margin-top: 20px;
-           }
+        }
     </style>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 
 <body>
@@ -160,7 +186,9 @@
 
     <div class="header">
         <div class="logo">OVERMODELS</div>
+
         <h1>Давай знакомиться!</h1>
+
         <p>
             Заполни анкету, чтобы мы могли рассмотреть
             твою кандидатуру для рекламных проектов,
@@ -174,81 +202,142 @@
 
             <div class="field">
                 <label for="name">Имя и фамилия</label>
-                <input type="text" id="name" name="name"
-                       placeholder="Как тебя зовут?" required>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Как тебя зовут?"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="age">Возраст</label>
-                <input type="number" id="age" name="age"
-                       placeholder="Возраст" min="18" required>
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    placeholder="Возраст"
+                    min="18"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="city">Город</label>
-                <input type="text" id="city" name="city"
-                       placeholder="Город проживания" required>
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    placeholder="Город проживания"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="citizenship">Гражданство</label>
-                <input type="text" id="citizenship" name="citizenship"
-                       placeholder="Гражданство" required>
+                <input
+                    type="text"
+                    id="citizenship"
+                    name="citizenship"
+                    placeholder="Гражданство"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="phone">Телефон</label>
-                <input type="tel" id="phone" name="phone"
-                       placeholder="+7 (___) ___-__-__" required>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+7 (___) ___-__-__"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="height">Рост (см)</label>
-                <input type="number" id="height" name="height"
-                       placeholder="Рост" min="100" max="250" required>
+                <input
+                    type="number"
+                    id="height"
+                    name="height"
+                    placeholder="Рост"
+                    min="100"
+                    max="250"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="clothing">Размер одежды</label>
-                <input type="text" id="clothing" name="clothing"
-                       placeholder="Например, S, M, 44" required>
+                <input
+                    type="text"
+                    id="clothing"
+                    name="clothing"
+                    placeholder="Например XS, S, M, L, XL..."
+                    required
+                >
             </div>
 
             <div class="field">
+
                 <label>Портфолио (при наличии)</label>
 
                 <div class="portfolio">
+
                     <label for="photos">
                         <div style="font-size: 28px;">＋</div>
+
                         <div class="portfolio-title">
                             Добавить фотографии
                         </div>
+
                         <div class="portfolio-description">
                             Выбери фотографии из галереи
                         </div>
                     </label>
 
-                    <input type="file" id="photos"
-                           name="photos" accept="image/*" multiple>
+                    <input
+                        type="file"
+                        id="photos"
+                        name="photos"
+                        accept="image/*"
+                        multiple
+                    >
 
                     <div id="preview"></div>
+
                 </div>
 
                 <div class="hint">
                     Портфолио необязательно.
                 </div>
+
             </div>
-<div class="consent-block">
-    <label class="consent-label">
-       <input type="checkbox" id="consent" name="personal_data_consent" required>
-        <span>
-            Я даю согласие на обработку персональных данных
-            в соответствии с условиями согласия на обработку
-            персональных данных.
-        </span>
-    </label>
-</div>
-            <button type="submit" class="submit-btn">
+
+            <div class="consent-block">
+
+                <label class="consent-label">
+
+                    <input
+                        type="checkbox"
+                        id="consent"
+                        name="personal_data_consent"
+                        required
+                    >
+
+                    <span>
+                        Я даю согласие на обработку персональных данных
+                        в соответствии с условиями согласия на обработку
+                        персональных данных.
+                    </span>
+
+                </label>
+
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
                 Отправить анкету
             </button>
 
@@ -263,8 +352,17 @@
 </div>
 
 <script>
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
     const photosInput = document.getElementById("photos");
     const preview = document.getElementById("preview");
+    const form = document.getElementById("castingForm");
+    const submitBtn = document.getElementById("submitBtn");
 
     photosInput.addEventListener("change", function () {
         preview.innerHTML = "";
@@ -278,47 +376,46 @@
         });
     });
 
-document.getElementById("castingForm").addEventListener("submit", function (event) {
-    event.preventDefault();
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
 
-    alert("1. Обработчик формы сработал");
-
-    try {
-        if (!window.Telegram) {
-            alert("ОШИБКА: Telegram не найден");
+        if (!tg) {
+            alert(
+                "Telegram WebApp не обнаружен. " +
+                "Открой анкету через Telegram-бота."
+            );
             return;
         }
-
-        if (!window.Telegram.WebApp) {
-            alert("ОШИБКА: WebApp не найден");
-            return;
-        }
-
-        const tg = window.Telegram.WebApp;
-
-        alert("2. Telegram WebApp найден");
 
         const data = {
-            name: document.getElementById("name").value,
+            name: document.getElementById("name").value.trim(),
             age: document.getElementById("age").value,
-            city: document.getElementById("city").value,
-            citizenship: document.getElementById("citizenship").value,
-            phone: document.getElementById("phone").value,
+            city: document.getElementById("city").value.trim(),
+            citizenship: document.getElementById("citizenship").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
             height: document.getElementById("height").value,
-            clothing: document.getElementById("clothing").value,
+            clothing: document.getElementById("clothing").value.trim(),
             consent: document.getElementById("consent").checked
         };
 
-        alert("3. Данные собраны");
+        if (!data.consent) {
+            alert("Необходимо дать согласие на обработку персональных данных.");
+            return;
+        }
 
-        tg.sendData(JSON.stringify(data));
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Отправляем...";
 
-        alert("4. sendData вызван");
+        try {
+            tg.sendData(JSON.stringify(data));
+        } catch (error) {
+            alert("Ошибка отправки: " + error.message);
 
-    } catch (error) {
-        alert("ОШИБКА JS: " + error.message);
-    }
-});
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Отправить анкету";
+        }
+    });
+</script>
 
-    tg.sendData(JSON.stringify(data));
-});
+</body>
+</html>
