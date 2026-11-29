@@ -281,18 +281,44 @@
 document.getElementById("castingForm").addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const tg = window.Telegram.WebApp;
+    alert("1. Обработчик формы сработал");
 
-    const data = {
-        name: document.getElementById("name").value,
-        age: document.getElementById("age").value,
-        city: document.getElementById("city").value,
-        citizenship: document.getElementById("citizenship").value,
-        phone: document.getElementById("phone").value,
-        height: document.getElementById("height").value,
-        clothing: document.getElementById("clothing").value,
-        consent: document.getElementById("consent").checked
-    };
+    try {
+        if (!window.Telegram) {
+            alert("ОШИБКА: Telegram не найден");
+            return;
+        }
+
+        if (!window.Telegram.WebApp) {
+            alert("ОШИБКА: WebApp не найден");
+            return;
+        }
+
+        const tg = window.Telegram.WebApp;
+
+        alert("2. Telegram WebApp найден");
+
+        const data = {
+            name: document.getElementById("name").value,
+            age: document.getElementById("age").value,
+            city: document.getElementById("city").value,
+            citizenship: document.getElementById("citizenship").value,
+            phone: document.getElementById("phone").value,
+            height: document.getElementById("height").value,
+            clothing: document.getElementById("clothing").value,
+            consent: document.getElementById("consent").checked
+        };
+
+        alert("3. Данные собраны");
+
+        tg.sendData(JSON.stringify(data));
+
+        alert("4. sendData вызван");
+
+    } catch (error) {
+        alert("ОШИБКА JS: " + error.message);
+    }
+});
 
     tg.sendData(JSON.stringify(data));
 });
