@@ -378,6 +378,8 @@
 
     form.addEventListener("submit", function (event) {
         event.preventDefault();
+        
+        alert("Обработчик работает!");
 
         if (!tg) {
             alert(
