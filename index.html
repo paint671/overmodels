@@ -167,28 +167,22 @@
             margin-top: 25px;
         }
 
-        .diagnostics {
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 8px;
-            background: #252525;
-            border: 1px solid #555;
-            font-size: 12px;
-            line-height: 1.7;
-            overflow-wrap: anywhere;
+        .success {
+            text-align: center;
+            padding: 30px 15px;
         }
 
-        .diagnostics-title {
-            font-weight: bold;
-            margin-bottom: 5px;
+        .success h2 {
+            margin-bottom: 15px;
         }
 
-        .status-ok {
-            color: #7ee787;
+        .success p {
+            color: #aaa;
+            line-height: 1.6;
         }
 
-        .status-error {
-            color: #ff7b72;
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
@@ -200,138 +194,122 @@
     <div class="logo">OVERMODELS</div>
     <div class="subtitle">CASTING APPLICATION</div>
 
-    <div class="heading">Заявка на кастинг</div>
+    <div id="formContainer">
 
-    <div class="description">
-        Заполните анкету и прикрепите фотографии.
-        Мы рассмотрим вашу заявку и свяжемся с вами,
-        если ваша кандидатура заинтересует агентство.
+        <div class="heading">Заявка на кастинг</div>
+
+        <div class="description">
+            Заполните анкету и прикрепите фотографии.
+            Мы рассмотрим вашу заявку и свяжемся с вами,
+            если ваша кандидатура заинтересует агентство.
+        </div>
+
+        <form id="castingForm">
+
+            <div class="field">
+                <label for="name">Имя и фамилия</label>
+                <input type="text" id="name"
+                       placeholder="Введите имя и фамилию" required>
+            </div>
+
+            <div class="field">
+                <label for="age">Возраст</label>
+                <input type="number" id="age"
+                       placeholder="Ваш возраст" min="18" required>
+            </div>
+
+            <div class="field">
+                <label for="city">Город</label>
+                <input type="text" id="city"
+                       placeholder="Ваш город" required>
+            </div>
+
+            <div class="field">
+                <label for="citizenship">Гражданство</label>
+                <input type="text" id="citizenship"
+                       placeholder="Ваше гражданство" required>
+            </div>
+
+            <div class="field">
+                <label for="phone">Телефон</label>
+                <input type="tel" id="phone"
+                       placeholder="+7 999 123-45-67" required>
+            </div>
+
+            <div class="field">
+                <label for="height">Рост (см)</label>
+                <input type="number" id="height"
+                       placeholder="Ваш рост" min="100" max="250" required>
+            </div>
+
+            <div class="field">
+                <label for="clothing">Размер одежды</label>
+                <input type="text" id="clothing"
+                       placeholder="Например, XS, S, M, L" required>
+            </div>
+
+            <div class="field">
+                <label for="photos">Фотографии</label>
+
+                <div class="photo-box">
+
+                    <input type="file" id="photos"
+                           accept="image/*" multiple>
+
+                    <div class="photo-description">
+                        До 5 фотографий. Фотографии необязательны.
+                    </div>
+
+                    <div id="preview"></div>
+
+                </div>
+            </div>
+
+            <div class="consent">
+
+                <input type="checkbox" id="consent" required>
+
+                <label for="consent">
+                    Я даю согласие на обработку персональных данных
+                    для рассмотрения моей заявки на кастинг.
+                </label>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Отправить анкету
+            </button>
+
+        </form>
+
     </div>
 
-    <form id="castingForm">
-
-        <div class="field">
-            <label for="name">Имя и фамилия</label>
-            <input type="text" id="name" name="name"
-                   placeholder="Введите имя и фамилию" required>
-        </div>
-
-        <div class="field">
-            <label for="age">Возраст</label>
-            <input type="number" id="age" name="age"
-                   placeholder="Ваш возраст" min="18" required>
-        </div>
-
-        <div class="field">
-            <label for="city">Город</label>
-            <input type="text" id="city" name="city"
-                   placeholder="Ваш город" required>
-        </div>
-
-        <div class="field">
-            <label for="citizenship">Гражданство</label>
-            <input type="text" id="citizenship" name="citizenship"
-                   placeholder="Ваше гражданство" required>
-        </div>
-
-        <div class="field">
-            <label for="phone">Телефон</label>
-            <input type="tel" id="phone" name="phone"
-                   placeholder="+7 999 123-45-67" required>
-        </div>
-
-        <div class="field">
-            <label for="height">Рост (см)</label>
-            <input type="number" id="height" name="height"
-                   placeholder="Ваш рост" min="100" max="250" required>
-        </div>
-
-        <div class="field">
-            <label for="clothing">Размер одежды</label>
-            <input type="text" id="clothing" name="clothing"
-                   placeholder="Например, XS, S, M, L" required>
-        </div>
-
-        <div class="field">
-            <label for="photos">Фотографии</label>
-
-            <div class="photo-box">
-                <input type="file" id="photos" name="photos"
-                       accept="image/*" multiple>
-
-                <div class="photo-description">
-                    До 5 фотографий. Фотографии необязательны.
-                </div>
-
-                <div id="preview"></div>
-            </div>
-        </div>
-
-        <div class="consent">
-            <input type="checkbox" id="consent"
-                   name="personal_data_consent" required>
-
-            <label for="consent">
-                Я даю согласие на обработку персональных данных
-                для рассмотрения моей заявки на кастинг.
-            </label>
-        </div>
-
-        <button type="submit" class="submit-btn">
-            Отправить анкету
-        </button>
-
-    </form>
+    <div id="successContainer" class="success hidden">
+        <h2>✅ Заявка отправлена!</h2>
+        <p>
+            Спасибо за заявку в OVERMODELS.
+            Мы рассмотрим её и свяжемся с вами,
+            если ваша кандидатура подойдёт для проекта.
+        </p>
+    </div>
 
     <div class="footer">OVERMODELS</div>
-
-    <div class="diagnostics" id="diagnostics">
-        <div class="diagnostics-title">Диагностика</div>
-        <div id="diagnosticsContent">Проверка...</div>
-    </div>
 
 </div>
 
 <script>
-    const diagnosticsContent = document.getElementById("diagnosticsContent");
-
     const tg = window.Telegram?.WebApp;
-
-    function showDiagnostics() {
-        const telegramAvailable = Boolean(tg);
-        const initDataAvailable = Boolean(tg && tg.initData);
-        const initDataLength = tg?.initData?.length || 0;
-
-        diagnosticsContent.innerHTML = `
-            Telegram WebApp:
-            <span class="${telegramAvailable ? 'status-ok' : 'status-error'}">
-                ${telegramAvailable ? 'Доступен' : 'Не обнаружен'}
-            </span>
-            <br>
-
-            initData:
-            <span class="${initDataAvailable ? 'status-ok' : 'status-error'}">
-                ${initDataAvailable ? 'Получен' : 'Отсутствует'}
-            </span>
-            <br>
-
-            Длина initData: ${initDataLength}
-            <br>
-
-            Версия Telegram WebApp: ${tg?.version || 'Не определена'}
-        `;
-    }
 
     if (tg) {
         tg.ready();
         tg.expand();
     }
 
-    showDiagnostics();
-
+    const form = document.getElementById("castingForm");
     const photosInput = document.getElementById("photos");
     const preview = document.getElementById("preview");
-    const form = document.getElementById("castingForm");
+    const formContainer = document.getElementById("formContainer");
+    const successContainer = document.getElementById("successContainer");
 
     photosInput.addEventListener("change", function () {
         preview.innerHTML = "";
@@ -359,10 +337,18 @@
             return;
         }
 
+        if (!tg || !tg.initData) {
+            alert(
+                "Не удалось получить данные Telegram. "
+                + "Откройте анкету через кнопку бота."
+            );
+            return;
+        }
+
         const button = form.querySelector(".submit-btn");
 
         button.disabled = true;
-        button.textContent = "Отправка...";
+        button.textContent = "Отправка анкеты...";
 
         const data = {
             name: document.getElementById("name").value.trim(),
@@ -378,48 +364,47 @@
         const files = Array.from(photosInput.files);
 
         try {
-            if (files.length > 0) {
+            const formData = new FormData();
 
-                if (!tg || !tg.initData) {
-                    throw new Error(
-                        "Telegram не передал initData. "
-                        + "Смотрите блок Диагностика внизу страницы."
-                    );
+            formData.append("init_data", tg.initData);
+            formData.append("application", JSON.stringify(data));
+
+            files.forEach(file => {
+                formData.append("photos", file);
+            });
+
+            const response = await fetch(
+                "https://overmodels.onrender.com/upload",
+                {
+                    method: "POST",
+                    body: formData
                 }
+            );
 
-                const formData = new FormData();
+            const result = await response.json();
 
-                formData.append("init_data", tg.initData);
-                formData.append("application", JSON.stringify(data));
-
-                files.forEach(file => {
-                    formData.append("photos", file);
-                });
-
-                const response = await fetch(
-                    "https://overmodels.onrender.com/upload",
-                    {
-                        method: "POST",
-                        body: formData
-                    }
+            if (!response.ok) {
+                throw new Error(
+                    typeof result.detail === "string"
+                        ? result.detail
+                        : JSON.stringify(result.detail || result)
                 );
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(JSON.stringify(result));
-                }
             }
 
-            if (!tg) {
-                throw new Error("Telegram WebApp не обнаружен.");
+            formContainer.classList.add("hidden");
+            successContainer.classList.remove("hidden");
+
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred("success");
             }
 
-            tg.sendData(JSON.stringify(data));
+            setTimeout(() => {
+                tg.close();
+            }, 2500);
 
         } catch (error) {
             alert(
-                "Не удалось отправить фотографии. Попробуй ещё раз. Ошибка: "
+                "Не удалось отправить заявку. Попробуй ещё раз.\n\n"
                 + error.message
             );
 
