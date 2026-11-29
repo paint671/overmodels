@@ -4,14 +4,15 @@ import json
 import hmac
 import hashlib
 import time
-
+import logging
 from urllib.parse import parse_qsl
 
 import requests
-
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("overmodels")
 
 app = FastAPI()
 
@@ -34,21 +35,20 @@ def home():
 
 def validate_init_data(init_data: str):
     if not BOT_TOKEN:
-        raise HTTPException(
-            status_code=500,
-            detail="BOT_TOKEN is missing"
-        )
+        raise HTTPException(status_code=500, detail="BOT_TOKEN is missing")
 
     try:
         parsed = dict(parse_qsl(init_data, keep_blank_values=True))
         received_hash = parsed.pop("hash", None)
 
+        logger.info("InitData keys: %s", list(parsed.keys()))
+
         if not received_hash:
+            logger.warning("InitData validation failed: hash is missing")
             raise ValueError("Missing hash")
 
         data_check_string = "\n".join(
-            f"{key}={value}"
-            for key, value in sorted(parsed.items())
+            f"{key}={value}" for key, value in sorted(parsed.items())
         )
 
         secret_key = hmac.new(
@@ -64,18 +64,27 @@ def validate_init_data(init_data: str):
         ).hexdigest()
 
         if not hmac.compare_digest(calculated_hash, received_hash):
+            logger.warning("InitData validation failed: hash mismatch")
+            logger.info("Data check string length: %s", len(data_check_string))
             raise ValueError("Invalid hash")
 
         auth_date = int(parsed.get("auth_date", 0))
 
-        if auth_date <= 0 or time.time() - auth_date > 86400:
+        if auth_date <= 0:
+            logger.warning("InitData validation failed: invalid auth_date")
+            raise ValueError("Invalid auth_date")
+
+        if time.time() - auth_date > 86400:
+            logger.warning("InitData validation failed: expired auth_date")
             raise ValueError("Expired authentication")
 
+        logger.info("InitData validation successful")
         return parsed
 
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
+        logger.warning("InitData validation error: %s", str(e))
         raise HTTPException(
             status_code=401,
             detail="Telegram authentication failed"
@@ -87,16 +96,14 @@ def send_telegram_message(text):
 
     response = requests.post(
         url,
-        data={
-            "chat_id": ADMIN_ID,
-            "text": text
-        },
+        data={"chat_id": ADMIN_ID, "text": text},
         timeout=30
     )
 
     result = response.json()
 
     if not result.get("ok"):
+        logger.error("Telegram message delivery failed")
         raise HTTPException(
             status_code=502,
             detail="Telegram message delivery failed"
@@ -131,7 +138,6 @@ async def upload(
             detail="Maximum 5 photos"
         )
 
-    # Текст анкеты
     application_text = (
         "📩 НОВАЯ АНКЕТА OVERMODELS\n\n"
         f"👤 Имя: {data.get('name', '')}\n"
@@ -144,11 +150,11 @@ async def upload(
         f"☑️ Согласие: {'Да' if data.get('consent') else 'Нет'}"
     )
 
-    # Отправляем текстовую анкету
     send_telegram_message(application_text)
 
-    # Отправляем фотографии
-    telegram_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
+    telegram_url = (
+        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
+    )
 
     for photo in photos:
         content = await photo.read()
@@ -183,6 +189,7 @@ async def upload(
         result = response.json()
 
         if not result.get("ok"):
+            logger.error("Telegram photo delivery failed")
             raise HTTPException(
                 status_code=502,
                 detail="Telegram photo delivery failed"
