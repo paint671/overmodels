@@ -277,12 +277,21 @@
         });
     });
 
-    document.getElementById("castingForm").addEventListener("submit", function (event) {
-        event.preventDefault();
+document.getElementById("castingForm").addEventListener("submit", function (event) {
+    event.preventDefault();
 
-        alert("Интерфейс анкеты готов! Отправку данных мы подключим следующим этапом.");
-    });
-</script>
+    const tg = window.Telegram.WebApp;
 
-</body>
-</html>
+    const data = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        city: document.getElementById("city").value,
+        citizenship: document.getElementById("citizenship").value,
+        phone: document.getElementById("phone").value,
+        height: document.getElementById("height").value,
+        clothing: document.getElementById("clothing").value,
+        consent: document.getElementById("consent").checked
+    };
+
+    tg.sendData(JSON.stringify(data));
+});
