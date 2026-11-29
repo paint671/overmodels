@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анкета | Casting</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f3f5;
+            color: #1c1c1c;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 24px 18px 40px;
+        }
+
+        .header {
+            background: #171717;
+            color: white;
+            border-radius: 22px;
+            padding: 28px 24px;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: #b6b6b6;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0 0 12px;
+        }
+
+        .header p {
+            color: #c5c5c5;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 24px;
+            border-radius: 22px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e1e1e1;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fafafa;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #222;
+            background: white;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .portfolio {
+            border: 1px dashed #c8c8c8;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .portfolio label {
+            cursor: pointer;
+        }
+
+        .portfolio input {
+            display: none;
+        }
+
+        .portfolio-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-description {
+            color: #888;
+            font-size: 13px;
+        }
+
+        #preview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        #preview img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            background: #171717;
+            color: white;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            background: #333;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin-top: 20px;
+           }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">OVERMODELS</div>
+        <h1>Давай знакомиться!</h1>
+        <p>
+            Заполни анкету, чтобы мы могли рассмотреть
+            твою кандидатуру для рекламных проектов,
+            мероприятий и съёмок.
+        </p>
+    </div>
+
+    <div class="form-card">
+
+        <form id="castingForm">
+
+            <div class="field">
+                <label for="name">Имя и фамилия</label>
+                <input type="text" id="name" name="name"
+                       placeholder="Как тебя зовут?" required>
+            </div>
+
+            <div class="field">
+                <label for="age">Возраст</label>
+                <input type="number" id="age" name="age"
+                       placeholder="Возраст" min="18" required>
+            </div>
+
+            <div class="field">
+                <label for="city">Город</label>
+                <input type="text" id="city" name="city"
+                       placeholder="Город проживания" required>
+            </div>
+
+            <div class="field">
+                <label for="citizenship">Гражданство</label>
+                <input type="text" id="citizenship" name="citizenship"
+                       placeholder="Гражданство" required>
+            </div>
+
+            <div class="field">
+                <label for="phone">Телефон</label>
+                <input type="tel" id="phone" name="phone"
+                       placeholder="+7 (___) ___-__-__" required>
+            </div>
+
+            <div class="field">
+                <label for="height">Рост (см)</label>
+                <input type="number" id="height" name="height"
+                       placeholder="Рост" min="100" max="250" required>
+            </div>
+
+            <div class="field">
+                <label for="clothing">Размер одежды</label>
+                <input type="text" id="clothing" name="clothing"
+                       placeholder="Например, S, M, 44" required>
+            </div>
+
+            <div class="field">
+                <label>Портфолио (при наличии)</label>
+
+                <div class="portfolio">
+                    <label for="photos">
+                        <div style="font-size: 28px;">＋</div>
+                        <div class="portfolio-title">
+                            Добавить фотографии
+                        </div>
+                        <div class="portfolio-description">
+                            Выбери фотографии из галереи
+                        </div>
+                    </label>
+
+                    <input type="file" id="photos"
+                           name="photos" accept="image/*" multiple>
+
+                    <div id="preview"></div>
+                </div>
+
+                <div class="hint">
+                    Портфолио необязательно.
+                </div>
+            </div>
+<div class="consent-block">
+    <label class="consent-label">
+        <input type="checkbox" name="personal_data_consent" required>
+        <span>
+            Я даю согласие на обработку персональных данных
+            в соответствии с условиями согласия на обработку
+            персональных данных.
+        </span>
+    </label>
+</div>
+            <button type="submit" class="submit-btn">
+                Отправить анкету
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+        OVERMODELS
+    </div>
+
+</div>
+
+<script>
+    const photosInput = document.getElementById("photos");
+    const preview = document.getElementById("preview");
+
+    photosInput.addEventListener("change", function () {
+        preview.innerHTML = "";
+
+        const files = Array.from(this.files).slice(0, 5);
+
+        files.forEach(file => {
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(file);
+            preview.appendChild(img);
+        });
+    });
+
+    document.getElementById("castingForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        alert("Интерфейс анкеты готов! Отправку данных мы подключим следующим этапом.");
+    });
+</script>
+
+</body>
+</html>
