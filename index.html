@@ -66,8 +66,7 @@
             font-weight: bold;
         }
 
-        input,
-        select {
+        input {
             width: 100%;
             padding: 15px;
             background: #222;
@@ -78,8 +77,7 @@
             outline: none;
         }
 
-        input:focus,
-        select:focus {
+        input:focus {
             border-color: #fff;
         }
 
@@ -155,7 +153,6 @@
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: opacity 0.2s;
         }
 
         .submit-btn:disabled {
@@ -170,8 +167,28 @@
             margin-top: 25px;
         }
 
-        .hidden {
-            display: none;
+        .diagnostics {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #252525;
+            border: 1px solid #555;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .diagnostics-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .status-ok {
+            color: #7ee787;
+        }
+
+        .status-error {
+            color: #ff7b72;
         }
     </style>
 </head>
@@ -195,95 +212,52 @@
 
         <div class="field">
             <label for="name">Имя и фамилия</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                placeholder="Введите имя и фамилию"
-                required
-            >
+            <input type="text" id="name" name="name"
+                   placeholder="Введите имя и фамилию" required>
         </div>
 
         <div class="field">
             <label for="age">Возраст</label>
-            <input
-                type="number"
-                id="age"
-                name="age"
-                placeholder="Ваш возраст"
-                min="18"
-                required
-            >
+            <input type="number" id="age" name="age"
+                   placeholder="Ваш возраст" min="18" required>
         </div>
 
         <div class="field">
             <label for="city">Город</label>
-            <input
-                type="text"
-                id="city"
-                name="city"
-                placeholder="Ваш город"
-                required
-            >
+            <input type="text" id="city" name="city"
+                   placeholder="Ваш город" required>
         </div>
 
         <div class="field">
             <label for="citizenship">Гражданство</label>
-            <input
-                type="text"
-                id="citizenship"
-                name="citizenship"
-                placeholder="Ваше гражданство"
-                required
-            >
+            <input type="text" id="citizenship" name="citizenship"
+                   placeholder="Ваше гражданство" required>
         </div>
 
         <div class="field">
             <label for="phone">Телефон</label>
-            <input
-                type="tel"
-                id="phone"
-                name="phone"
-                placeholder="+7 999 123-45-67"
-                required
-            >
+            <input type="tel" id="phone" name="phone"
+                   placeholder="+7 999 123-45-67" required>
         </div>
 
         <div class="field">
             <label for="height">Рост (см)</label>
-            <input
-                type="number"
-                id="height"
-                name="height"
-                placeholder="Ваш рост"
-                min="100"
-                max="250"
-                required
-            >
+            <input type="number" id="height" name="height"
+                   placeholder="Ваш рост" min="100" max="250" required>
         </div>
 
         <div class="field">
             <label for="clothing">Размер одежды</label>
-            <input
-                type="text"
-                id="clothing"
-                name="clothing"
-                placeholder="Например, XS, S, M, L"
-                required
-            >
+            <input type="text" id="clothing" name="clothing"
+                   placeholder="Например, XS, S, M, L" required>
         </div>
 
         <div class="field">
             <label for="photos">Фотографии</label>
 
             <div class="photo-box">
-                <input
-                    type="file"
-                    id="photos"
-                    name="photos"
-                    accept="image/*"
-                    multiple
-                >
+                <input type="file" id="photos" name="photos"
+                       accept="image/*" multiple>
 
                 <div class="photo-description">
                     До 5 фотографий. Фотографии необязательны.
@@ -294,12 +268,8 @@
         </div>
 
         <div class="consent">
-            <input
-                type="checkbox"
-                id="consent"
-                name="personal_data_consent"
-                required
-            >
+            <input type="checkbox" id="consent"
+                   name="personal_data_consent" required>
 
             <label for="consent">
                 Я даю согласие на обработку персональных данных
@@ -313,16 +283,51 @@
 
     </form>
 
-    <div class="footer">
-        OVERMODELS
+    <div class="footer">OVERMODELS</div>
+
+    <div class="diagnostics" id="diagnostics">
+        <div class="diagnostics-title">Диагностика</div>
+        <div id="diagnosticsContent">Проверка...</div>
     </div>
 
 </div>
 
 <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const diagnosticsContent = document.getElementById("diagnosticsContent");
+
+    const tg = window.Telegram?.WebApp;
+
+    function showDiagnostics() {
+        const telegramAvailable = Boolean(tg);
+        const initDataAvailable = Boolean(tg && tg.initData);
+        const initDataLength = tg?.initData?.length || 0;
+
+        diagnosticsContent.innerHTML = `
+            Telegram WebApp:
+            <span class="${telegramAvailable ? 'status-ok' : 'status-error'}">
+                ${telegramAvailable ? 'Доступен' : 'Не обнаружен'}
+            </span>
+            <br>
+
+            initData:
+            <span class="${initDataAvailable ? 'status-ok' : 'status-error'}">
+                ${initDataAvailable ? 'Получен' : 'Отсутствует'}
+            </span>
+            <br>
+
+            Длина initData: ${initDataLength}
+            <br>
+
+            Версия Telegram WebApp: ${tg?.version || 'Не определена'}
+        `;
+    }
+
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
+    showDiagnostics();
 
     const photosInput = document.getElementById("photos");
     const preview = document.getElementById("preview");
@@ -375,9 +380,10 @@
         try {
             if (files.length > 0) {
 
-                if (!tg.initData) {
+                if (!tg || !tg.initData) {
                     throw new Error(
-                        "Не удалось получить данные Telegram. Откройте анкету через Telegram."
+                        "Telegram не передал initData. "
+                        + "Смотрите блок Диагностика внизу страницы."
                     );
                 }
 
@@ -403,6 +409,10 @@
                 if (!response.ok) {
                     throw new Error(JSON.stringify(result));
                 }
+            }
+
+            if (!tg) {
+                throw new Error("Telegram WebApp не обнаружен.");
             }
 
             tg.sendData(JSON.stringify(data));
