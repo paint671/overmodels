@@ -3,3 +3,4 @@ uvicorn
 python-multipart
 requests
 aiogram
+python-dotenv
