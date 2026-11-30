@@ -1,3 +1,4 @@
+
 import asyncio
 import os
 from datetime import datetime, timezone
@@ -15,7 +16,9 @@ from aiogram.types import (
 )
 
 TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "500745558"))
+
+# Администраторы OVERMODELS
+ADMIN_IDS = [8408171216, 500745558]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
@@ -76,32 +79,6 @@ def save_visit(telegram_id, source):
     response.raise_for_status()
 
 
-def get_count(table, filters=None):
-    url = f"{SUPABASE_URL}/rest/v1/{table}"
-
-    params = {"select": "*"}
-    if filters:
-        params.update(filters)
-
-    headers = supabase_headers()
-    headers["Prefer"] = "count=exact"
-
-    response = requests.get(
-        url,
-        params=params,
-        headers=headers,
-        timeout=15
-    )
-
-    response.raise_for_status()
-
-    content_range = response.headers.get("Content-Range", "")
-    if "/" in content_range:
-        return int(content_range.split("/")[-1])
-
-    return len(response.json())
-
-
 def get_data(table, select="*"):
     url = f"{SUPABASE_URL}/rest/v1/{table}"
 
@@ -154,6 +131,7 @@ async def about_handler(query: CallbackQuery):
 
 @router.message(lambda message: message.text == "/id")
 async def id_handler(message: Message):
+
     await message.answer(
         f"Твой Telegram ID: {message.from_user.id}"
     )
@@ -162,7 +140,7 @@ async def id_handler(message: Message):
 @router.message(lambda message: message.text == "/stats")
 async def stats_handler(message: Message):
 
-    if message.from_user.id != ADMIN_ID:
+    if message.from_user.id not in ADMIN_IDS:
         await message.answer("⛔ Доступ запрещён.")
         return
 
@@ -176,12 +154,16 @@ async def stats_handler(message: Message):
         def parse_date(value):
             if not value:
                 return None
+
             return datetime.fromisoformat(
                 value.replace("Z", "+00:00")
             )
 
         today_start = now.replace(
-            hour=0, minute=0, second=0, microsecond=0
+            hour=0,
+            minute=0,
+            second=0,
+            microsecond=0
         )
 
         week_start = now.timestamp() - 7 * 86400
@@ -221,11 +203,15 @@ async def stats_handler(message: Message):
         total_applications = len(applications)
 
         submitted_ids = {
-            str(a["telegram_id"]) for a in applications
+            str(a["telegram_id"])
+            for a in applications
+            if a.get("telegram_id") is not None
         }
 
         visited_ids = {
-            str(v["telegram_id"]) for v in visits
+            str(v["telegram_id"])
+            for v in visits
+            if v.get("telegram_id") is not None
         }
 
         not_submitted = visited_ids - submitted_ids
@@ -233,6 +219,7 @@ async def stats_handler(message: Message):
         def conversion(v, a):
             if v == 0:
                 return 0
+
             return round(a / v * 100, 1)
 
         total_photos = sum(
@@ -241,6 +228,7 @@ async def stats_handler(message: Message):
         )
 
         sources = {}
+
         for v in visits:
             source = v.get("source") or "organic"
             sources[source] = sources.get(source, 0) + 1
