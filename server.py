@@ -1,3 +1,4 @@
+
 import os
 import json
 import hmac
@@ -24,7 +25,9 @@ app.add_middleware(
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = os.getenv("ADMIN_ID")
+
+# Администраторы OVERMODELS
+ADMIN_IDS = [8408171216, 500745558]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
@@ -96,24 +99,28 @@ def validate_init_data(init_data: str):
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
-    response = requests.post(
-        url,
-        data={
-            "chat_id": ADMIN_ID,
-            "text": text
-        },
-        timeout=30
-    )
-
-    result = response.json()
-
-    if not result.get("ok"):
-        logger.error("Telegram message delivery failed")
-
-        raise HTTPException(
-            status_code=502,
-            detail="Telegram message delivery failed"
+    for admin_id in ADMIN_IDS:
+        response = requests.post(
+            url,
+            data={
+                "chat_id": admin_id,
+                "text": text
+            },
+            timeout=30
         )
+
+        result = response.json()
+
+        if not result.get("ok"):
+            logger.error(
+                "Telegram message delivery failed for admin %s",
+                admin_id
+            )
+
+            raise HTTPException(
+                status_code=502,
+                detail="Telegram message delivery failed"
+            )
 
 
 def save_application_to_supabase(data):
@@ -171,7 +178,7 @@ async def upload(
     application: str = Form(...),
     photos: list[UploadFile] = File(default=[])
 ):
-    if not BOT_TOKEN or not ADMIN_ID:
+    if not BOT_TOKEN:
         raise HTTPException(
             status_code=500,
             detail="Server configuration error"
@@ -265,38 +272,44 @@ async def upload(
         f"☑️ Согласие: {'Да' if data.get('consent') else 'Нет'}"
     )
 
+    # Отправляем анкету обоим администраторам
     send_telegram_message(application_text)
 
-    # Отправляем фотографии администратору
+    # Отправляем фотографии обоим администраторам
     telegram_url = (
         f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
     )
 
-    for photo in photo_contents:
-        files = {
-            "photo": (
-                photo["filename"],
-                photo["content"],
-                photo["content_type"]
+    for admin_id in ADMIN_IDS:
+        for photo in photo_contents:
+
+            files = {
+                "photo": (
+                    photo["filename"],
+                    photo["content"],
+                    photo["content_type"]
+                )
+            }
+
+            response = requests.post(
+                telegram_url,
+                data={"chat_id": admin_id},
+                files=files,
+                timeout=60
             )
-        }
 
-        response = requests.post(
-            telegram_url,
-            data={"chat_id": ADMIN_ID},
-            files=files,
-            timeout=60
-        )
+            result = response.json()
 
-        result = response.json()
+            if not result.get("ok"):
+                logger.error(
+                    "Telegram photo delivery failed for admin %s",
+                    admin_id
+                )
 
-        if not result.get("ok"):
-            logger.error("Telegram photo delivery failed")
-
-            raise HTTPException(
-                status_code=502,
-                detail="Telegram photo delivery failed"
-            )
+                raise HTTPException(
+                    status_code=502,
+                    detail="Telegram photo delivery failed"
+                )
 
     return {
         "status": "success",
