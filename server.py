@@ -1,4 +1,3 @@
-
 import os
 import json
 import hmac
@@ -27,6 +26,9 @@ app.add_middleware(
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
 
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
 
 @app.get("/")
 def home():
@@ -42,21 +44,16 @@ def validate_init_data(init_data: str):
 
     try:
         parsed = dict(parse_qsl(init_data, keep_blank_values=True))
-
         received_hash = parsed.pop("hash", None)
 
         if not received_hash:
             raise ValueError("Missing hash")
 
-        # signature оставляем в проверочной строке,
-        # hash исключаем
         data_check_string = "\n".join(
             f"{key}={value}"
             for key, value in sorted(parsed.items())
         )
 
-        # Правильный порядок аргументов:
-        # ключ = WebAppData, сообщение = токен бота
         secret_key = hmac.new(
             b"WebAppData",
             BOT_TOKEN.encode(),
@@ -69,10 +66,7 @@ def validate_init_data(init_data: str):
             hashlib.sha256
         ).hexdigest()
 
-        if not hmac.compare_digest(
-            calculated_hash,
-            received_hash
-        ):
+        if not hmac.compare_digest(calculated_hash, received_hash):
             logger.warning("InitData hash mismatch")
             raise ValueError("Invalid hash")
 
@@ -85,17 +79,13 @@ def validate_init_data(init_data: str):
             raise ValueError("Expired authentication")
 
         logger.info("InitData validation successful")
-
         return parsed
 
     except HTTPException:
         raise
 
     except Exception as e:
-        logger.warning(
-            "InitData validation error: %s",
-            str(e)
-        )
+        logger.warning("InitData validation error: %s", str(e))
 
         raise HTTPException(
             status_code=401,
@@ -126,6 +116,55 @@ def send_telegram_message(text):
         )
 
 
+def save_application_to_supabase(data):
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        logger.error("Supabase configuration is missing")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database configuration error"
+        )
+
+    url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/applications"
+
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+    }
+
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            json=data,
+            timeout=30
+        )
+
+        if not response.ok:
+            logger.error(
+                "Supabase insert failed: %s",
+                response.status_code
+            )
+
+            raise HTTPException(
+                status_code=502,
+                detail="Database save failed"
+            )
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        logger.error("Supabase connection error: %s", str(e))
+
+        raise HTTPException(
+            status_code=502,
+            detail="Database connection failed"
+        )
+
+
 @app.post("/upload")
 async def upload(
     init_data: str = Form(...),
@@ -138,7 +177,7 @@ async def upload(
             detail="Server configuration error"
         )
 
-    validate_init_data(init_data)
+    validated_data = validate_init_data(init_data)
 
     try:
         data = json.loads(application)
@@ -155,23 +194,18 @@ async def upload(
             detail="Maximum 5 photos"
         )
 
-    application_text = (
-        "📩 НОВАЯ АНКЕТА OVERMODELS\n\n"
-        f"👤 Имя: {data.get('name', '')}\n"
-        f"🎂 Возраст: {data.get('age', '')}\n"
-        f"📍 Город: {data.get('city', '')}\n"
-        f"🌍 Гражданство: {data.get('citizenship', '')}\n"
-        f"📞 Телефон: {data.get('phone', '')}\n"
-        f"📏 Рост: {data.get('height', '')} см\n"
-        f"👕 Размер одежды: {data.get('clothing', '')}\n"
-        f"☑️ Согласие: {'Да' if data.get('consent') else 'Нет'}"
-    )
+    # Получаем Telegram ID пользователя
+    telegram_id = None
 
-    send_telegram_message(application_text)
+    try:
+        user_data = json.loads(validated_data.get("user", "{}"))
+        telegram_id = user_data.get("id")
 
-    telegram_url = (
-        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
-    )
+    except Exception:
+        logger.warning("Could not extract Telegram user ID")
+
+    # Проверяем и читаем фотографии
+    photo_contents = []
 
     for photo in photos:
         content = await photo.read()
@@ -191,11 +225,59 @@ async def upload(
                 detail="Only images are allowed"
             )
 
+        photo_contents.append({
+            "filename": photo.filename or "photo.jpg",
+            "content": content,
+            "content_type": photo.content_type
+        })
+
+    # Формируем запись в базе данных
+    database_record = {
+        "telegram_id": telegram_id,
+        "name": data.get("name"),
+        "age": data.get("age"),
+        "city": data.get("city"),
+        "citizenship": data.get("citizenship"),
+        "phone": data.get("phone"),
+        "height": data.get("height"),
+        "clothing": data.get("clothing"),
+        "portfolio": data.get("portfolio"),
+        "source": data.get("source", "unknown"),
+        "photo_count": len(photo_contents),
+        "consent": bool(data.get("consent"))
+    }
+
+    # Сохраняем анкету в Supabase
+    save_application_to_supabase(database_record)
+
+    # Формируем сообщение для Telegram
+    application_text = (
+        "📩 НОВАЯ АНКЕТА OVERMODELS\n\n"
+        f"👤 Имя: {data.get('name', '')}\n"
+        f"🎂 Возраст: {data.get('age', '')}\n"
+        f"📍 Город: {data.get('city', '')}\n"
+        f"🌍 Гражданство: {data.get('citizenship', '')}\n"
+        f"📞 Телефон: {data.get('phone', '')}\n"
+        f"📏 Рост: {data.get('height', '')} см\n"
+        f"👕 Размер одежды: {data.get('clothing', '')}\n"
+        f"🔗 Портфолио: {data.get('portfolio', 'Не указано')}\n"
+        f"📸 Фотографий: {len(photo_contents)}\n"
+        f"☑️ Согласие: {'Да' if data.get('consent') else 'Нет'}"
+    )
+
+    send_telegram_message(application_text)
+
+    # Отправляем фотографии администратору
+    telegram_url = (
+        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
+    )
+
+    for photo in photo_contents:
         files = {
             "photo": (
-                photo.filename or "photo.jpg",
-                content,
-                photo.content_type
+                photo["filename"],
+                photo["content"],
+                photo["content_type"]
             )
         }
 
@@ -218,5 +300,5 @@ async def upload(
 
     return {
         "status": "success",
-        "photos_uploaded": len(photos)
+        "photos_uploaded": len(photo_contents)
     }
