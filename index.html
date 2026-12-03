@@ -5,13 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OVERMODELS — Анкета</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -46,7 +43,7 @@ label {
     font-size: 14px;
 }
 
-input, button {
+input, select, button {
     width: 100%;
     padding: 14px;
     border-radius: 10px;
@@ -56,12 +53,11 @@ input, button {
     font-size: 16px;
 }
 
-input[type="file"] {
-    padding: 10px;
-}
+input[type="file"] { padding: 10px; }
+input[type="checkbox"] { width: auto; }
 
-input[type="checkbox"] {
-    width: auto;
+select {
+    appearance: auto;
 }
 
 .consent {
@@ -74,9 +70,7 @@ input[type="checkbox"] {
     font-size: 14px;
 }
 
-.consent input {
-    margin-top: 4px;
-}
+.consent input { margin-top: 4px; }
 
 button {
     border: none;
@@ -113,6 +107,7 @@ button:disabled {
     border-radius: 12px;
     margin-top: 20px;
     line-height: 1.5;
+    white-space: pre-line;
 }
 
 .success {
@@ -125,9 +120,7 @@ button:disabled {
     color: #ffdede;
 }
 
-.hidden {
-    display: none !important;
-}
+.hidden { display: none !important; }
 
 .note {
     color: #888;
@@ -138,68 +131,83 @@ button:disabled {
 </head>
 
 <body>
-
 <div class="container">
 
-<div class="logo">OVERMODELS</div>
-<div class="subtitle">Анкета кандидата</div>
+    <div class="logo">OVERMODELS</div>
+    <div class="subtitle">Анкета кандидата</div>
 
-<form id="form">
+    <form id="form">
 
-<label for="name">Имя и фамилия *</label>
-<input id="name" name="name" required autocomplete="name">
+        <label for="name">Имя и фамилия *</label>
+        <input id="name" name="name" required autocomplete="name">
 
-<label for="age">Возраст *</label>
-<input id="age" name="age" type="number" min="18" max="100" required>
+        <label for="age">Возраст *</label>
+        <input id="age" name="age" type="number" min="18" max="100" required>
 
-<label for="city">Город *</label>
-<input id="city" name="city" required>
+        <label for="city">Город *</label>
+        <input id="city" name="city" required>
 
-<label for="citizenship">Гражданство *</label>
-<input id="citizenship" name="citizenship" required>
+        <label for="citizenship">Гражданство *</label>
+        <input id="citizenship" name="citizenship" required>
 
-<label for="phone">Телефон *</label>
-<input id="phone" name="phone" type="tel" required autocomplete="tel">
+        <label for="phone">Телефон *</label>
+        <input id="phone" name="phone" type="tel" required autocomplete="tel">
 
-<label for="height">Рост (см) *</label>
-<input id="height" name="height" type="number" min="100" max="250" required>
+        <label for="telegram">Telegram username *</label>
+        <input
+            id="telegram"
+            name="telegram"
+            type="text"
+            placeholder="@username"
+            maxlength="50"
+            required
+        >
+        <div class="note">Укажи свой username, например @username</div>
 
-<label for="clothing">Размер одежды *</label>
-<input id="clothing" name="clothing" required>
+        <label for="contact_method">Предпочтительный способ связи *</label>
+        <select id="contact_method" name="contact_method" required>
+            <option value="">Выбери способ связи</option>
+            <option value="Telegram">Telegram</option>
+            <option value="Телефон">Телефон</option>
+        </select>
 
-<label for="portfolio">Ссылка на портфолио (если есть)</label>
-<input
-    id="portfolio"
-    name="portfolio"
-    type="url"
-    placeholder="https://"
->
+        <label for="height">Рост (см) *</label>
+        <input id="height" name="height" type="number" min="100" max="250" required>
 
-<label for="photos">Фотографии (до 5)</label>
-<input id="photos" name="photos" type="file" accept="image/*" multiple>
+        <label for="clothing">Размер одежды *</label>
+        <input id="clothing" name="clothing" required>
 
-<div class="note">
-Не более 5 фотографий. Фотографии необязательны.
-</div>
+        <label for="portfolio">Ссылка на портфолио (если есть)</label>
+        <input
+            id="portfolio"
+            name="portfolio"
+            type="url"
+            placeholder="https://"
+        >
 
-<div id="preview"></div>
+        <label for="photos">Фотографии (до 5)</label>
+        <input id="photos" name="photos" type="file" accept="image/*" multiple>
 
-<div class="consent">
-<input id="consent" type="checkbox" required>
-<label for="consent" style="margin:0">
-Я согласен на обработку персональных данных и подтверждаю
-достоверность предоставленной информации.
-</label>
-</div>
+        <div class="note">
+            Не более 5 фотографий. Фотографии необязательны.
+        </div>
 
-<button id="submitBtn" type="submit">
-Отправить анкету
-</button>
+        <div id="preview"></div>
 
-</form>
+        <div class="consent">
+            <input id="consent" type="checkbox" required>
+            <label for="consent" style="margin:0">
+                Я согласен на обработку персональных данных и подтверждаю
+                достоверность предоставленной информации.
+            </label>
+        </div>
 
-<div id="status"></div>
+        <button id="submitBtn" type="submit">
+            Отправить анкету
+        </button>
+    </form>
 
+    <div id="status"></div>
 </div>
 
 <script>
@@ -208,6 +216,14 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
     tg.ready();
     tg.expand();
+}
+
+// Если Telegram username доступен, подставляем его автоматически.
+const telegramInput = document.getElementById("telegram");
+const telegramUsername = tg?.initDataUnsafe?.user?.username;
+
+if (telegramUsername) {
+    telegramInput.value = "@" + telegramUsername;
 }
 
 const form = document.getElementById("form");
@@ -258,10 +274,21 @@ form.addEventListener("submit", async function (event) {
     const selectedPhotos = Array.from(photosInput.files || []);
 
     if (selectedPhotos.length > 5) {
-        showStatus(
-            "Можно загрузить не более 5 фотографий.",
-            "error"
-        );
+        showStatus("Можно загрузить не более 5 фотографий.", "error");
+        return;
+    }
+
+    const telegram = telegramInput.value.trim();
+    const contactMethod = document.getElementById("contact_method").value;
+
+    if (!telegram) {
+        showStatus("Укажи свой Telegram username.", "error");
+        telegramInput.focus();
+        return;
+    }
+
+    if (!contactMethod) {
+        showStatus("Выбери предпочтительный способ связи.", "error");
         return;
     }
 
@@ -277,6 +304,8 @@ form.addEventListener("submit", async function (event) {
             city: document.getElementById("city").value.trim(),
             citizenship: document.getElementById("citizenship").value.trim(),
             phone: document.getElementById("phone").value.trim(),
+            telegram: telegram,
+            contact_method: contactMethod,
             height: document.getElementById("height").value,
             clothing: document.getElementById("clothing").value.trim(),
             portfolio: document.getElementById("portfolio").value.trim(),
@@ -284,7 +313,6 @@ form.addEventListener("submit", async function (event) {
         };
 
         const formData = new FormData();
-
         formData.append("init_data", tg.initData);
         formData.append("application", JSON.stringify(application));
 
@@ -303,7 +331,6 @@ form.addEventListener("submit", async function (event) {
         const responseText = await response.text();
 
         let result;
-
         try {
             result = JSON.parse(responseText);
         } catch {
@@ -330,15 +357,12 @@ form.addEventListener("submit", async function (event) {
             "success"
         );
 
-        if (tg) {
-            tg.HapticFeedback?.notificationOccurred("success");
-        }
+        tg.HapticFeedback?.notificationOccurred("success");
 
         setTimeout(() => {
             try {
-                tg?.close();
-            } catch (e) {
-            }
+                tg.close();
+            } catch (e) {}
         }, 5000);
 
     } catch (error) {
@@ -353,6 +377,5 @@ form.addEventListener("submit", async function (event) {
     }
 });
 </script>
-
 </body>
 </html>
