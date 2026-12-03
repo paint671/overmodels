@@ -8,7 +8,9 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -53,8 +55,13 @@ input, select, button {
     font-size: 16px;
 }
 
-input[type="file"] { padding: 10px; }
-input[type="checkbox"] { width: auto; }
+input[type="file"] {
+    padding: 10px;
+}
+
+input[type="checkbox"] {
+    width: auto;
+}
 
 select {
     appearance: auto;
@@ -70,7 +77,9 @@ select {
     font-size: 14px;
 }
 
-.consent input { margin-top: 4px; }
+.consent input {
+    margin-top: 4px;
+}
 
 button {
     border: none;
@@ -120,7 +129,9 @@ button:disabled {
     color: #ffdede;
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 .note {
     color: #888;
@@ -150,27 +161,6 @@ button:disabled {
         <label for="citizenship">Гражданство *</label>
         <input id="citizenship" name="citizenship" required>
 
-        <label for="phone">Телефон *</label>
-        <input id="phone" name="phone" type="tel" required autocomplete="tel">
-
-        <label for="telegram">Telegram username *</label>
-        <input
-            id="telegram"
-            name="telegram"
-            type="text"
-            placeholder="@username"
-            maxlength="50"
-            required
-        >
-        <div class="note">Укажи свой username, например @username</div>
-
-        <label for="contact_method">Предпочтительный способ связи *</label>
-        <select id="contact_method" name="contact_method" required>
-            <option value="">Выбери способ связи</option>
-            <option value="Telegram">Telegram</option>
-            <option value="Телефон">Телефон</option>
-        </select>
-
         <label for="height">Рост (см) *</label>
         <input id="height" name="height" type="number" min="100" max="250" required>
 
@@ -194,6 +184,36 @@ button:disabled {
 
         <div id="preview"></div>
 
+        <label for="telegram">Telegram username *</label>
+        <input
+            id="telegram"
+            name="telegram"
+            type="text"
+            placeholder="@username"
+            maxlength="50"
+            required
+        >
+
+        <div class="note">
+            Например, @username
+        </div>
+
+        <label for="phone">Телефон *</label>
+        <input
+            id="phone"
+            name="phone"
+            type="tel"
+            required
+            autocomplete="tel"
+        >
+
+        <label for="contact_method">Предпочтительный способ связи *</label>
+        <select id="contact_method" name="contact_method" required>
+            <option value="">Выберите способ связи</option>
+            <option value="Telegram">Telegram</option>
+            <option value="Телефон">Телефон</option>
+        </select>
+
         <div class="consent">
             <input id="consent" type="checkbox" required>
             <label for="consent" style="margin:0">
@@ -205,6 +225,7 @@ button:disabled {
         <button id="submitBtn" type="submit">
             Отправить анкету
         </button>
+
     </form>
 
     <div id="status"></div>
@@ -218,7 +239,6 @@ if (tg) {
     tg.expand();
 }
 
-// Если Telegram username доступен, подставляем его автоматически.
 const telegramInput = document.getElementById("telegram");
 const telegramUsername = tg?.initDataUnsafe?.user?.username;
 
@@ -282,13 +302,13 @@ form.addEventListener("submit", async function (event) {
     const contactMethod = document.getElementById("contact_method").value;
 
     if (!telegram) {
-        showStatus("Укажи свой Telegram username.", "error");
+        showStatus("Укажите свой Telegram username.", "error");
         telegramInput.focus();
         return;
     }
 
     if (!contactMethod) {
-        showStatus("Выбери предпочтительный способ связи.", "error");
+        showStatus("Выберите предпочтительный способ связи.", "error");
         return;
     }
 
@@ -303,16 +323,17 @@ form.addEventListener("submit", async function (event) {
             age: document.getElementById("age").value,
             city: document.getElementById("city").value.trim(),
             citizenship: document.getElementById("citizenship").value.trim(),
-            phone: document.getElementById("phone").value.trim(),
-            telegram: telegram,
-            contact_method: contactMethod,
             height: document.getElementById("height").value,
             clothing: document.getElementById("clothing").value.trim(),
             portfolio: document.getElementById("portfolio").value.trim(),
+            telegram: telegram,
+            phone: document.getElementById("phone").value.trim(),
+            contact_method: contactMethod,
             consent: document.getElementById("consent").checked
         };
 
         const formData = new FormData();
+
         formData.append("init_data", tg.initData);
         formData.append("application", JSON.stringify(application));
 
@@ -331,6 +352,7 @@ form.addEventListener("submit", async function (event) {
         const responseText = await response.text();
 
         let result;
+
         try {
             result = JSON.parse(responseText);
         } catch {
@@ -377,5 +399,6 @@ form.addEventListener("submit", async function (event) {
     }
 });
 </script>
+
 </body>
 </html>
