@@ -1,3 +1,4 @@
+
 import os
 import json
 import hmac
@@ -17,7 +18,6 @@ logger = logging.getLogger("overmodels")
 
 app = FastAPI()
 
-# Разрешённые сайты, с которых можно отправлять запросы.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -32,8 +32,8 @@ app.add_middleware(
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Администраторы OVERMODELS
-ADMIN_IDS = [8408171216, 500745558]
+# Все три администратора OVERMODELS
+ADMIN_IDS = [8408171216, 500745558, 2061876117]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
@@ -101,40 +101,7 @@ def validate_init_data(init_data: str):
         )
 
 
-def send_telegram_message(text):
-    if not BOT_TOKEN:
-        raise HTTPException(
-            status_code=500,
-            detail="Server configuration error"
-        )
-
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-
-    for admin_id in ADMIN_IDS:
-        response = requests.post(
-            url,
-            data={
-                "chat_id": admin_id,
-                "text": text
-            },
-            timeout=30
-        )
-
-        result = response.json()
-
-        if not result.get("ok"):
-            logger.error(
-                "Telegram message delivery failed for admin %s",
-                admin_id
-            )
-            raise HTTPException(
-                status_code=502,
-                detail="Telegram message delivery failed"
-            )
-
-
-def send_feedback_to_admins(message_text: str):
-    """Отправляет заявку обратной связи всем администраторам."""
+def send_telegram_message(message_text: str):
     if not BOT_TOKEN:
         raise HTTPException(
             status_code=500,
@@ -152,33 +119,96 @@ def send_feedback_to_admins(message_text: str):
                     "chat_id": admin_id,
                     "text": message_text
                 },
-                timeout=20
+                timeout=30
             )
+
             result = response.json()
 
             if not response.ok or not result.get("ok"):
                 failed_admins.append(admin_id)
                 logger.error(
-                    "Feedback delivery failed for admin %s",
-                    admin_id
+                    "Telegram message delivery failed for admin %s: %s",
+                    admin_id,
+                    result
                 )
 
         except Exception as e:
             failed_admins.append(admin_id)
             logger.error(
-                "Feedback delivery error for admin %s: %s",
+                "Telegram message delivery error for admin %s: %s",
                 admin_id,
                 str(e)
             )
 
     if failed_admins:
         logger.error(
-            "Feedback was not delivered to all admins; failed IDs: %s",
+            "Message delivery failed for admins: %s",
             failed_admins
         )
         raise HTTPException(
             status_code=502,
-            detail="Не удалось доставить заявку всем получателям Telegram"
+            detail="Не удалось доставить сообщение всем администраторам"
+        )
+
+
+def send_feedback_to_admins(message_text: str):
+    send_telegram_message(message_text)
+
+
+def send_telegram_photos(photo_contents):
+    if not BOT_TOKEN:
+        raise HTTPException(
+            status_code=500,
+            detail="Server configuration error"
+        )
+
+    telegram_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
+    failed_admins = []
+
+    for admin_id in ADMIN_IDS:
+        for photo in photo_contents:
+            try:
+                files = {
+                    "photo": (
+                        photo["filename"],
+                        photo["content"],
+                        photo["content_type"]
+                    )
+                }
+
+                response = requests.post(
+                    telegram_url,
+                    data={"chat_id": admin_id},
+                    files=files,
+                    timeout=60
+                )
+
+                result = response.json()
+
+                if not response.ok or not result.get("ok"):
+                    failed_admins.append(admin_id)
+                    logger.error(
+                        "Telegram photo delivery failed for admin %s: %s",
+                        admin_id,
+                        result
+                    )
+
+            except Exception as e:
+                failed_admins.append(admin_id)
+                logger.error(
+                    "Telegram photo delivery error for admin %s: %s",
+                    admin_id,
+                    str(e)
+                )
+
+    if failed_admins:
+        logger.error(
+            "Photo delivery failed for admins: %s",
+            failed_admins
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="Не удалось доставить фотографии всем администраторам"
         )
 
 
@@ -209,8 +239,9 @@ def save_application_to_supabase(data):
 
         if not response.ok:
             logger.error(
-                "Supabase insert failed: %s",
-                response.status_code
+                "Supabase insert failed: %s %s",
+                response.status_code,
+                response.text
             )
             raise HTTPException(
                 status_code=502,
@@ -228,7 +259,6 @@ def save_application_to_supabase(data):
         )
 
 
-# Форма обратной связи с сайта OVERMODELS.
 class FeedbackRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     height: str = Field(min_length=1, max_length=10)
@@ -298,7 +328,35 @@ async def upload(
             detail="Maximum 5 photos"
         )
 
-    # Получаем Telegram ID пользователя.
+    # Проверяем обязательные поля новой анкеты
+    telegram = str(data.get("telegram") or "").strip()
+    contact_method = str(data.get("contact_method") or "").strip()
+
+    if not telegram:
+        raise HTTPException(
+            status_code=400,
+            detail="Не указан Telegram username"
+        )
+
+    if len(telegram) > 50:
+        raise HTTPException(
+            status_code=400,
+            detail="Telegram username слишком длинный"
+        )
+
+    if contact_method not in ("Telegram", "Телефон"):
+        raise HTTPException(
+            status_code=400,
+            detail="Выберите корректный способ связи"
+        )
+
+    if not data.get("consent"):
+        raise HTTPException(
+            status_code=400,
+            detail="Необходимо согласие на обработку персональных данных"
+        )
+
+    # Получаем Telegram ID пользователя из проверенных initData
     telegram_id = None
 
     try:
@@ -307,7 +365,7 @@ async def upload(
     except Exception:
         logger.warning("Could not extract Telegram user ID")
 
-    # Проверяем и читаем фотографии.
+    # Проверяем и читаем фотографии
     photo_contents = []
 
     for photo in photos:
@@ -334,7 +392,7 @@ async def upload(
             "content_type": photo.content_type
         })
 
-    # Формируем запись в базе данных.
+    # Формируем запись в Supabase
     database_record = {
         "telegram_id": telegram_id,
         "name": data.get("name"),
@@ -342,6 +400,8 @@ async def upload(
         "city": data.get("city"),
         "citizenship": data.get("citizenship"),
         "phone": data.get("phone"),
+        "telegram": telegram,
+        "contact_method": contact_method,
         "height": data.get("height"),
         "clothing": data.get("clothing"),
         "portfolio": data.get("portfolio"),
@@ -350,10 +410,9 @@ async def upload(
         "consent": bool(data.get("consent"))
     }
 
-    # Сохраняем анкету в Supabase.
     save_application_to_supabase(database_record)
 
-    # Формируем сообщение для Telegram.
+    # Формируем уведомление для всех администраторов
     application_text = (
         "📩 НОВАЯ АНКЕТА OVERMODELS\n\n"
         f"👤 Имя: {data.get('name', '')}\n"
@@ -361,49 +420,20 @@ async def upload(
         f"📍 Город: {data.get('city', '')}\n"
         f"🌍 Гражданство: {data.get('citizenship', '')}\n"
         f"📞 Телефон: {data.get('phone', '')}\n"
+        f"✈️ Telegram: {telegram}\n"
+        f"💬 Предпочтительный способ связи: {contact_method}\n"
         f"📏 Рост: {data.get('height', '')} см\n"
         f"👕 Размер одежды: {data.get('clothing', '')}\n"
-        f"🔗 Портфолио: {data.get('portfolio', 'Не указано')}\n"
+        f"🔗 Портфолио: {data.get('portfolio') or 'Не указано'}\n"
         f"📸 Фотографий: {len(photo_contents)}\n"
-        f"☑️ Согласие: {'Да' if data.get('consent') else 'Нет'}"
+        "☑️ Согласие: Да"
     )
 
-    # Отправляем анкету обоим администраторам.
     send_telegram_message(application_text)
 
-    # Отправляем фотографии обоим администраторам.
-    telegram_url = (
-        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto"
-    )
-
-    for admin_id in ADMIN_IDS:
-        for photo in photo_contents:
-            files = {
-                "photo": (
-                    photo["filename"],
-                    photo["content"],
-                    photo["content_type"]
-                )
-            }
-
-            response = requests.post(
-                telegram_url,
-                data={"chat_id": admin_id},
-                files=files,
-                timeout=60
-            )
-
-            result = response.json()
-
-            if not result.get("ok"):
-                logger.error(
-                    "Telegram photo delivery failed for admin %s",
-                    admin_id
-                )
-                raise HTTPException(
-                    status_code=502,
-                    detail="Telegram photo delivery failed"
-                )
+    # Отправляем фотографии всем трём администраторам
+    if photo_contents:
+        send_telegram_photos(photo_contents)
 
     return {
         "status": "success",
