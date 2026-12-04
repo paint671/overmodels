@@ -93,6 +93,24 @@ def get_data(table, select="*"):
     return response.json()
 
 
+def parse_date(value):
+    if not value:
+        return None
+
+    try:
+        result = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+
+        if result.tzinfo is None:
+            result = result.replace(tzinfo=timezone.utc)
+
+        return result
+
+    except (ValueError, TypeError):
+        return None
+
+
 @router.message(CommandStart())
 async def start_handler(message: Message):
 
@@ -176,19 +194,10 @@ async def stats_handler(message: Message):
         return
 
     try:
-
         visits = get_data("bot_visits")
         applications = get_data("applications")
 
         now = datetime.now(timezone.utc)
-
-        def parse_date(value):
-            if not value:
-                return None
-
-            return datetime.fromisoformat(
-                value.replace("Z", "+00:00")
-            )
 
         today_start = now.replace(
             hour=0,
@@ -200,64 +209,102 @@ async def stats_handler(message: Message):
         week_start = now.timestamp() - 7 * 86400
         month_start = now.timestamp() - 30 * 86400
 
-        visits_today = [
-            v for v in visits
-            if parse_date(v["first_start_at"]) >= today_start
-        ]
-
-        visits_7 = [
-            v for v in visits
-            if parse_date(v["first_start_at"]).timestamp() >= week_start
-        ]
-
-        visits_30 = [
-            v for v in visits
-            if parse_date(v["first_start_at"]).timestamp() >= month_start
-        ]
-
-        applications_today = [
-            a for a in applications
-            if parse_date(a["created_at"]) >= today_start
-        ]
-
-        applications_7 = [
-            a for a in applications
-            if parse_date(a["created_at"]).timestamp() >= week_start
-        ]
-
-        applications_30 = [
-            a for a in applications
-            if parse_date(a["created_at"]).timestamp() >= month_start
-        ]
-
-        total_visits = len(visits)
-        total_applications = len(applications)
-
-        submitted_ids = {
-            str(a["telegram_id"])
-            for a in applications
-            if a.get("telegram_id") is not None
-        }
-
+        # Все уникальные пользователи бота
         visited_ids = {
             str(v["telegram_id"])
             for v in visits
             if v.get("telegram_id") is not None
         }
 
+        # Все уникальные пользователи, отправившие хотя бы одну анкету
+        submitted_ids = {
+            str(a["telegram_id"])
+            for a in applications
+            if a.get("telegram_id") is not None
+        }
+
+        # Пользователи, которые запускали бота,
+        # но не отправили ни одной анкеты
         not_submitted = visited_ids - submitted_ids
 
-        def conversion(v, a):
-            if v == 0:
-                return 0
+        # Количество уникальных заявителей
+        unique_applicants = visited_ids & submitted_ids
 
-            return round(a / v * 100, 1)
+        total_users = len(visited_ids)
+        total_applications = len(applications)
+        total_applicants = len(unique_applicants)
+        total_without_application = len(not_submitted)
+
+        # Активность по последнему запуску.
+        # Это не общее число запусков, а число уникальных
+        # пользователей, заходивших в соответствующий период.
+        active_today = set()
+        active_7 = set()
+        active_30 = set()
+
+        for v in visits:
+            telegram_id = v.get("telegram_id")
+            last_start = parse_date(v.get("last_start_at"))
+
+            if telegram_id is None or last_start is None:
+                continue
+
+            user_id = str(telegram_id)
+
+            if last_start >= today_start:
+                active_today.add(user_id)
+
+            if last_start.timestamp() >= week_start:
+                active_7.add(user_id)
+
+            if last_start.timestamp() >= month_start:
+                active_30.add(user_id)
+
+        # Заявки по дате создания
+        applications_today = []
+        applications_7 = []
+        applications_30 = []
+
+        applicants_today = set()
+        applicants_7 = set()
+        applicants_30 = set()
+
+        for a in applications:
+            created_at = parse_date(a.get("created_at"))
+
+            if created_at is None:
+                continue
+
+            telegram_id = a.get("telegram_id")
+            user_id = str(telegram_id) if telegram_id is not None else None
+
+            if created_at >= today_start:
+                applications_today.append(a)
+                if user_id:
+                    applicants_today.add(user_id)
+
+            if created_at.timestamp() >= week_start:
+                applications_7.append(a)
+                if user_id:
+                    applicants_7.add(user_id)
+
+            if created_at.timestamp() >= month_start:
+                applications_30.append(a)
+                if user_id:
+                    applicants_30.add(user_id)
+
+        # Конверсия считается по людям, а не по количеству анкет
+        conversion = (
+            round(total_applicants / total_users * 100, 1)
+            if total_users else 0
+        )
 
         total_photos = sum(
             int(a.get("photo_count") or 0)
             for a in applications
         )
 
+        # Источники: распределение уникальных пользователей
         sources = {}
 
         for v in visits:
@@ -273,32 +320,43 @@ async def stats_handler(message: Message):
             )
         ) or "Нет данных"
 
+        avg_applications = (
+            round(total_applications / total_applicants, 2)
+            if total_applicants else 0
+        )
+
         text = (
             "📊 <b>СТАТИСТИКА OVERMODELS</b>\n\n"
 
-            "👥 <b>Запуски бота</b>\n"
-            f"Всего: {total_visits}\n"
-            f"Сегодня: {len(visits_today)}\n"
-            f"7 дней: {len(visits_7)}\n"
-            f"30 дней: {len(visits_30)}\n\n"
+            "👥 <b>Пользователи</b>\n"
+            f"Всего уникальных: {total_users}\n"
+            f"Активны сегодня: {len(active_today)}\n"
+            f"Активны за 7 дней: {len(active_7)}\n"
+            f"Активны за 30 дней: {len(active_30)}\n\n"
 
             "📝 <b>Заявки</b>\n"
-            f"Всего: {total_applications}\n"
+            f"Всего анкет: {total_applications}\n"
             f"Сегодня: {len(applications_today)}\n"
-            f"7 дней: {len(applications_7)}\n"
-            f"30 дней: {len(applications_30)}\n\n"
+            f"За 7 дней: {len(applications_7)}\n"
+            f"За 30 дней: {len(applications_30)}\n\n"
+
+            "🙋 <b>Заявители</b>\n"
+            f"Уникальных заявителей: {total_applicants}\n"
+            f"Без заявок: {total_without_application}\n"
+            f"Среднее анкет на заявителя: {avg_applications}\n\n"
 
             "📈 <b>Конверсия</b>\n"
-            f"Общая: {conversion(total_visits, total_applications)}%\n\n"
-
-            "👤 <b>Без заявки</b>\n"
-            f"Пользователей: {len(not_submitted)}\n\n"
+            f"Пользователей с заявкой: {conversion}%\n\n"
 
             "📸 <b>Фотографии</b>\n"
-            f"Всего: {total_photos}\n\n"
+            f"Всего получено: {total_photos}\n\n"
 
-            "📢 <b>Источники запусков</b>\n"
-            f"{source_text}"
+            "📢 <b>Источники пользователей</b>\n"
+            f"{source_text}\n\n"
+
+            "ℹ️ <i>Пользователи — уникальные Telegram ID. "
+            "Активность считается по последнему запуску бота. "
+            "Заявки считаются отдельно от количества заявителей.</i>"
         )
 
         await message.answer(
