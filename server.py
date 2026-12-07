@@ -32,8 +32,8 @@ app.add_middleware(
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Все три администратора OVERMODELS
-ADMIN_IDS = [8408171216, 500745558, 2061876117]
+# Все четыре администратора OVERMODELS
+ADMIN_IDS = [8408171216, 500745558, 2061876117, 5959266377]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
@@ -431,7 +431,7 @@ async def upload(
 
     send_telegram_message(application_text)
 
-    # Отправляем фотографии всем трём администраторам
+    # Отправляем фотографии всем администраторам
     if photo_contents:
         send_telegram_photos(photo_contents)
 
