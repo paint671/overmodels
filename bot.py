@@ -1,3 +1,4 @@
+
 import asyncio
 import os
 from datetime import datetime, timezone
@@ -17,7 +18,7 @@ from aiogram.types import (
 TOKEN = os.getenv("BOT_TOKEN")
 
 # Администраторы OVERMODELS
-ADMIN_IDS = [8408171216, 500745558]
+ADMIN_IDS = [8408171216, 500745558, 2061876117, 5959266377]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
