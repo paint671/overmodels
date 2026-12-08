@@ -32,7 +32,7 @@ def main_keyboard():
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="Пройти кастинг 🖤",
+                    text="Записаться на кастинг 🖤",
                     web_app=WebAppInfo(
                         url="https://paint671.github.io/overmodels/?v=5"
                     )
