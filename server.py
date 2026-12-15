@@ -1,4 +1,3 @@
-
 import os
 import json
 import hmac
@@ -32,8 +31,8 @@ app.add_middleware(
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Все четыре администратора OVERMODELS
-ADMIN_IDS = [8408171216, 500745558, 2061876117, 5959266377]
+# Администраторы OVERMODELS
+ADMIN_IDS = [8408171216, 500745558, 2061876117, 5959266377, 7514619095]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
