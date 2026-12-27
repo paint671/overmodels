@@ -1,3 +1,4 @@
+import asyncio
 import os
 import json
 import hmac
@@ -11,11 +12,36 @@ import requests
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from bot import main as bot_main
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("overmodels")
 
 app = FastAPI()
+
+
+@app.on_event("startup")
+async def start_telegram_bot():
+    if not BOT_TOKEN:
+        logger.error("BOT_TOKEN is missing; Telegram bot polling is not started")
+        return
+
+    app.state.bot_task = asyncio.create_task(
+        bot_main(),
+        name="telegram-bot-polling"
+    )
+    logger.info("Telegram bot polling task started")
+
+
+@app.on_event("shutdown")
+async def stop_telegram_bot():
+    task = getattr(app.state, "bot_task", None)
+    if task is None:
+        return
+
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+    logger.info("Telegram bot polling task stopped")
 
 app.add_middleware(
     CORSMiddleware,
