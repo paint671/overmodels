@@ -1,3 +1,4 @@
+
 import asyncio
 import os
 import json
@@ -19,11 +20,37 @@ logger = logging.getLogger("overmodels")
 
 app = FastAPI()
 
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+
+# Администраторы OVERMODELS
+ADMIN_IDS = [
+    8408171216,
+    500745558,
+    2061876117,
+    5959266377,
+    7514619095,
+    9040651982
+]
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+MAX_PHOTOS = 5
+MAX_PHOTO_SIZE = 10 * 1024 * 1024
+
+ALLOWED_IMAGE_TYPES = {
+    "image/jpeg": (".jpg", ".jpeg"),
+    "image/png": (".png",),
+    "image/webp": (".webp",)
+}
+
 
 @app.on_event("startup")
 async def start_telegram_bot():
     if not BOT_TOKEN:
-        logger.error("BOT_TOKEN is missing; Telegram bot polling is not started")
+        logger.error(
+            "BOT_TOKEN is missing; Telegram bot polling is not started"
+        )
         return
 
     app.state.bot_task = asyncio.create_task(
@@ -36,12 +63,14 @@ async def start_telegram_bot():
 @app.on_event("shutdown")
 async def stop_telegram_bot():
     task = getattr(app.state, "bot_task", None)
+
     if task is None:
         return
 
     task.cancel()
     await asyncio.gather(task, return_exceptions=True)
     logger.info("Telegram bot polling task stopped")
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,14 +83,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
-
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-
-# Администраторы OVERMODELS
-ADMIN_IDS = [8408171216, 500745558, 2061876117, 5959266377, 7514619095, 9040651982]
-
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
 
 @app.get("/")
@@ -119,7 +140,10 @@ def validate_init_data(init_data: str):
         raise
 
     except Exception as e:
-        logger.warning("InitData validation error: %s", str(e))
+        logger.warning(
+            "InitData validation error: %s",
+            str(e)
+        )
         raise HTTPException(
             status_code=401,
             detail="Telegram authentication failed"
@@ -237,6 +261,70 @@ def send_telegram_photos(photo_contents):
         )
 
 
+def validate_photo_content(content: bytes):
+    if content.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg", ".jpg"
+
+    if content.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png", ".png"
+
+    if (
+        len(content) >= 12
+        and content[:4] == b"RIFF"
+        and content[8:12] == b"WEBP"
+    ):
+        return "image/webp", ".webp"
+
+    raise HTTPException(
+        status_code=400,
+        detail="Допускаются только JPG, PNG и WEBP"
+    )
+
+
+async def read_and_validate_photos(photos):
+    if len(photos) > MAX_PHOTOS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Можно прикрепить не более {MAX_PHOTOS} фотографий"
+        )
+
+    photo_contents = []
+
+    for photo in photos:
+        if not photo.filename:
+            continue
+
+        content = await photo.read()
+
+        if not content:
+            raise HTTPException(
+                status_code=400,
+                detail="Один из файлов пустой"
+            )
+
+        if len(content) > MAX_PHOTO_SIZE:
+            raise HTTPException(
+                status_code=400,
+                detail="Размер одной фотографии не должен превышать 10 МБ"
+            )
+
+        content_type, extension = validate_photo_content(content)
+
+        original_name = os.path.basename(
+            photo.filename.replace("\\", "/")
+        )
+
+        filename = original_name or f"photo{extension}"
+
+        photo_contents.append({
+            "filename": filename,
+            "content": content,
+            "content_type": content_type
+        })
+
+    return photo_contents
+
+
 def save_application_to_supabase(data):
     if not SUPABASE_URL or not SUPABASE_KEY:
         logger.error("Supabase configuration is missing")
@@ -277,7 +365,10 @@ def save_application_to_supabase(data):
         raise
 
     except Exception as e:
-        logger.error("Supabase connection error: %s", str(e))
+        logger.error(
+            "Supabase connection error: %s",
+            str(e)
+        )
         raise HTTPException(
             status_code=502,
             detail="Database connection failed"
@@ -295,29 +386,109 @@ class FeedbackRequest(BaseModel):
     website: str = Field(default="", max_length=200)
 
 
-@app.post("/feedback")
-def feedback(data: FeedbackRequest):
-    if not data.consent:
+def validate_feedback_fields(
+    name,
+    height,
+    age,
+    phone,
+    telegram,
+    contact_method,
+    consent,
+    website
+):
+    if not consent:
         raise HTTPException(
             status_code=400,
             detail="Необходимо согласие на обработку персональных данных"
         )
 
-    if data.website.strip():
+    if website.strip():
         raise HTTPException(
             status_code=400,
             detail="Invalid submission"
         )
 
-    message_text = (
+    if len(name.strip()) < 2 or len(name) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Проверьте правильность имени"
+        )
+
+    if not height.strip() or len(height) > 10:
+        raise HTTPException(
+            status_code=400,
+            detail="Проверьте правильность роста"
+        )
+
+    if not age.strip() or len(age) > 3:
+        raise HTTPException(
+            status_code=400,
+            detail="Проверьте правильность возраста"
+        )
+
+    if len(phone.strip()) < 5 or len(phone) > 30:
+        raise HTTPException(
+            status_code=400,
+            detail="Проверьте правильность телефона"
+        )
+
+    if len(telegram.strip()) < 2 or len(telegram) > 50:
+        raise HTTPException(
+            status_code=400,
+            detail="Проверьте правильность Telegram"
+        )
+
+    if contact_method not in ("Telegram", "Телефон"):
+        raise HTTPException(
+            status_code=400,
+            detail="Выберите корректный способ связи"
+        )
+
+
+def make_feedback_message(
+    name,
+    height,
+    age,
+    phone,
+    telegram,
+    contact_method,
+    photo_count=0
+):
+    return (
         "📩 НОВАЯ ЗАЯВКА С САЙТА OVERMODELS\n\n"
-        f"👤 Имя: {data.name.strip()}\n"
-        f"📏 Рост: {data.height.strip()} см\n"
-        f"🎂 Возраст: {data.age.strip()}\n"
-        f"📞 Телефон: {data.phone.strip()}\n"
-        f"✈️ Telegram: {data.telegram.strip()}\n"
-        f"💬 Предпочтительный способ связи: {data.contact_method}\n"
+        f"👤 Имя: {name.strip()}\n"
+        f"📏 Рост: {height.strip()} см\n"
+        f"🎂 Возраст: {age.strip()}\n"
+        f"📞 Телефон: {phone.strip()}\n"
+        f"✈️ Telegram: {telegram.strip()}\n"
+        f"💬 Предпочтительный способ связи: {contact_method}\n"
+        f"📸 Фотографий: {photo_count}\n"
         "☑️ Согласие на обработку персональных данных: Да"
+    )
+
+
+# СТАРЫЙ МАРШРУТ: JSON-ЗАЯВКА БЕЗ ФОТОГРАФИЙ
+@app.post("/feedback")
+def feedback(data: FeedbackRequest):
+    validate_feedback_fields(
+        data.name,
+        data.height,
+        data.age,
+        data.phone,
+        data.telegram,
+        data.contact_method,
+        data.consent,
+        data.website
+    )
+
+    message_text = make_feedback_message(
+        data.name,
+        data.height,
+        data.age,
+        data.phone,
+        data.telegram,
+        data.contact_method,
+        0
     )
 
     send_feedback_to_admins(message_text)
@@ -325,6 +496,62 @@ def feedback(data: FeedbackRequest):
     return {"status": "success"}
 
 
+# НОВЫЙ МАРШРУТ: ЗАЯВКА С САЙТА С ФОТОГРАФИЯМИ
+@app.post("/feedback-with-photos")
+async def feedback_with_photos(
+    name: str = Form(...),
+    height: str = Form(...),
+    age: str = Form(...),
+    phone: str = Form(...),
+    telegram: str = Form(...),
+    contact_method: str = Form(...),
+    consent: bool = Form(...),
+    website: str = Form(default=""),
+    photos: list[UploadFile] = File(default=[])
+):
+    validate_feedback_fields(
+        name,
+        height,
+        age,
+        phone,
+        telegram,
+        contact_method,
+        consent,
+        website
+    )
+
+    photo_contents = await read_and_validate_photos(photos)
+
+    message_text = make_feedback_message(
+        name,
+        height,
+        age,
+        phone,
+        telegram,
+        contact_method,
+        len(photo_contents)
+    )
+
+    # Сначала отправляем текст заявки
+    send_feedback_to_admins(message_text)
+
+    # Затем отправляем фотографии
+    if photo_contents:
+        send_telegram_photos(photo_contents)
+
+    logger.info(
+        "Website application received: %s, photos: %s",
+        name.strip(),
+        len(photo_contents)
+    )
+
+    return {
+        "status": "success",
+        "photos_uploaded": len(photo_contents)
+    }
+
+
+# СТАРЫЙ МАРШРУТ TELEGRAM WEBAPP — СОХРАНЁН
 @app.post("/upload")
 async def upload(
     init_data: str = Form(...),
@@ -347,13 +574,12 @@ async def upload(
             detail="Invalid application data"
         )
 
-    if len(photos) > 5:
+    if len(photos) > MAX_PHOTOS:
         raise HTTPException(
             status_code=400,
             detail="Maximum 5 photos"
         )
 
-    # Проверяем обязательные поля новой анкеты
     telegram = str(data.get("telegram") or "").strip()
     contact_method = str(data.get("contact_method") or "").strip()
 
@@ -381,7 +607,6 @@ async def upload(
             detail="Необходимо согласие на обработку персональных данных"
         )
 
-    # Получаем Telegram ID пользователя из проверенных initData
     telegram_id = None
 
     try:
@@ -390,34 +615,8 @@ async def upload(
     except Exception:
         logger.warning("Could not extract Telegram user ID")
 
-    # Проверяем и читаем фотографии
-    photo_contents = []
+    photo_contents = await read_and_validate_photos(photos)
 
-    for photo in photos:
-        content = await photo.read()
-
-        if len(content) > 10 * 1024 * 1024:
-            raise HTTPException(
-                status_code=400,
-                detail="Photo exceeds 10 MB"
-            )
-
-        if (
-            not photo.content_type
-            or not photo.content_type.startswith("image/")
-        ):
-            raise HTTPException(
-                status_code=400,
-                detail="Only images are allowed"
-            )
-
-        photo_contents.append({
-            "filename": photo.filename or "photo.jpg",
-            "content": content,
-            "content_type": photo.content_type
-        })
-
-    # Формируем запись в Supabase
     database_record = {
         "telegram_id": telegram_id,
         "name": data.get("name"),
@@ -437,7 +636,6 @@ async def upload(
 
     save_application_to_supabase(database_record)
 
-    # Формируем уведомление для всех администраторов
     application_text = (
         "📩 НОВАЯ АНКЕТА OVERMODELS\n\n"
         f"👤 Имя: {data.get('name', '')}\n"
@@ -456,7 +654,6 @@ async def upload(
 
     send_telegram_message(application_text)
 
-    # Отправляем фотографии всем администраторам
     if photo_contents:
         send_telegram_photos(photo_contents)
 
